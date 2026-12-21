@@ -19,6 +19,10 @@ import notificationRoutes from "./routes/notifications.js";
 import passwordRequestRoutes from "./routes/passwordRequests.js";
 
 dotenv.config();
+
+// Safety net: a stray rejection should log, not take the whole server down.
+process.on("unhandledRejection", (err) => console.error("UnhandledRejection:", err));
+
 await connectDB();
 
 const app = express();
