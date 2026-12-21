@@ -9,12 +9,13 @@ const router = express.Router();
 const COLORS = ["#5b4bd8", "#e0567a", "#2fa98c", "#e08a2f", "#3a7bd5", "#9b59b6", "#16a085"];
 
 // GET /api/users - admin: all employees; employee: only their teammates
+// Admins are never listed here (not assignable, not a team member).
 router.get("/", protect, async (req, res) => {
-  let filter = {};
+  let filter = { role: "employee" };
   if (req.user.role !== "admin") {
     // An employee only sees members of their own team (plus themselves)
     filter = req.user.team
-      ? { team: req.user.team }
+      ? { team: req.user.team, role: "employee" }
       : { _id: req.user._id };
   }
   const users = await User.find(filter)
