@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext.jsx";
 import Avatar from "../components/Avatar.jsx";
+import RoleSelect from "../components/RoleSelect.jsx";
 
 const COLORS = ["#5b4bd8", "#e0567a", "#2fa98c", "#e08a2f", "#3a7bd5", "#9b59b6", "#16a085"];
 
@@ -28,7 +29,7 @@ function resizeImage(file, size = 128) {
 }
 
 export default function Profile() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, isAdmin } = useAuth();
   const fileRef = useRef(null);
   const [form, setForm] = useState({
     name: user.name || "", designation: user.designation || "",
@@ -111,8 +112,8 @@ export default function Profile() {
           {err && <div className="alert">{err}</div>}
           <label>Full name</label>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          <label>Designation</label>
-          <input value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} />
+          <label>Role</label>
+          <RoleSelect value={form.designation} onChange={(v) => setForm({ ...form, designation: v })} canAdd={isAdmin} />
           <label>Phone</label>
           <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91…" />
           <label>Bio</label>

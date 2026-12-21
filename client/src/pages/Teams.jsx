@@ -4,6 +4,7 @@ import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import api from "../api";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Avatar from "../components/Avatar.jsx";
+import RoleSelect from "../components/RoleSelect.jsx";
 
 const TEAM_COLORS = ["#5b4bd8", "#e0567a", "#2fa98c", "#e08a2f", "#3a7bd5", "#9b59b6", "#16a085"];
 
@@ -275,11 +276,11 @@ export default function Teams() {
             <input type="text" value={empForm.password} onChange={(e) => setEmpForm({ ...empForm, password: e.target.value })} required={!editingEmp} />
             <div className="row2">
               <div>
-                <label>Designation</label>
-                <input value={empForm.designation} onChange={(e) => setEmpForm({ ...empForm, designation: e.target.value })} placeholder="Frontend Developer" />
+                <label>Role</label>
+                <RoleSelect value={empForm.designation} onChange={(v) => setEmpForm({ ...empForm, designation: v })} />
               </div>
               <div>
-                <label>Role</label>
+                <label>Access Level</label>
                 <select value={empForm.role} onChange={(e) => setEmpForm({ ...empForm, role: e.target.value })}>
                   <option value="employee">Employee</option>
                   <option value="admin">Admin</option>

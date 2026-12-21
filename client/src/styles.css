@@ -717,6 +717,12 @@ input:focus, textarea:focus {
 /* --- Icons --- */
 .icon { display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
 
+/* role dropdown + inline add */
+.role-select { display: flex; flex-direction: column; gap: 8px; }
+.role-add { display: flex; gap: 6px; align-items: center; }
+.role-add input { flex: 1; }
+.btn-primary.sm { padding: 6px 12px; font-size: 12.5px; }
+
 /* search input with leading icon */
 .search-wrap { position: relative; display: inline-flex; align-items: center; }
 .search-ico { position: absolute; left: 12px; color: var(--mut); pointer-events: none; }
