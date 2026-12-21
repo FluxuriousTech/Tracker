@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import Navbar from "./components/Navbar.jsx";
+import BackgroundFX from "./components/BackgroundFX.jsx";
 import Login from "./pages/Login.jsx";
 import Board from "./pages/Board.jsx";
 import Teams from "./pages/Teams.jsx";
@@ -25,6 +26,7 @@ export default function App() {
   const { user } = useAuth();
   return (
     <>
+      <BackgroundFX />
       {user && <Navbar />}
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
