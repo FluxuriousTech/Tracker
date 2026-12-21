@@ -44,7 +44,7 @@ export default function Login() {
         <form className="login-card" onSubmit={handleSubmit}>
           <div className="login-brand">
             <span className="brand-mark big">F</span>
-            <h1>Fluxurious Portal</h1>
+            <h1>Fluxurious Tracker</h1>
             <p>Sign in to manage your team's work</p>
           </div>
           {error && <div className="alert">{error}</div>}

@@ -16,7 +16,7 @@ export default function Navbar() {
     <nav className="nav">
       <div className="nav-brand" data-tour="brand">
         <span className="brand-mark">F</span>
-        <span>Fluxurious <b>Portal</b></span>
+        <span>Fluxurious <b>Tracker</b></span>
       </div>
       <div className="nav-links">
         <Link data-tour="nav-board" className={pathname === "/" ? "active" : ""} to="/"><Icon name="board" size={16} />Board</Link>
