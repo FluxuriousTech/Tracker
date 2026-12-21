@@ -11,10 +11,19 @@ function signToken(id) {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 }
 
+// Only allow a data:image/... base64 string, an https URL, or empty.
+function validAvatarUrl(v) {
+  return (
+    v === "" ||
+    /^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=]+$/i.test(v) ||
+    /^https:\/\/[^\s]+$/i.test(v)
+  );
+}
+
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password)
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password)
     return res.status(400).json({ message: "Email and password required" });
 
   const user = await User.findOne({ email: email.toLowerCase() });
@@ -34,7 +43,8 @@ router.get("/me", protect, async (req, res) => {
 // POST /api/auth/forgot - raise a password-reset request to the admin
 router.post("/forgot", async (req, res) => {
   const { email } = req.body;
-  if (!email) return res.status(400).json({ message: "Email is required" });
+  if (typeof email !== "string" || !email)
+    return res.status(400).json({ message: "Email is required" });
   const user = await User.findOne({ email: email.toLowerCase() });
   // Always respond success (don't reveal whether the email exists)
   if (user) {
@@ -56,8 +66,8 @@ router.post("/change-password", protect, async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword)
     return res.status(400).json({ message: "Both fields are required" });
-  if (newPassword.length < 4)
-    return res.status(400).json({ message: "New password must be at least 4 characters" });
+  if (typeof newPassword !== "string" || newPassword.length < 6)
+    return res.status(400).json({ message: "New password must be at least 6 characters" });
 
   const user = await User.findById(req.user._id);
   if (!(await user.matchPassword(currentPassword)))
@@ -71,13 +81,18 @@ router.post("/change-password", protect, async (req, res) => {
 // PUT /api/auth/profile - edit own profile
 router.put("/profile", protect, async (req, res) => {
   const { name, designation, avatarColor, avatarUrl, phone, bio } = req.body;
+  const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
   const user = await User.findById(req.user._id);
-  if (name) user.name = name;
-  if (designation !== undefined) user.designation = designation;
-  if (avatarColor) user.avatarColor = avatarColor;
-  if (avatarUrl !== undefined) user.avatarUrl = avatarUrl;
-  if (phone !== undefined) user.phone = phone;
-  if (bio !== undefined) user.bio = bio;
+  if (name) user.name = str(name, 80);
+  if (designation !== undefined) user.designation = str(designation, 80);
+  if (avatarColor && /^#[0-9a-f]{3,8}$/i.test(avatarColor)) user.avatarColor = avatarColor;
+  if (avatarUrl !== undefined) {
+    if (!validAvatarUrl(avatarUrl))
+      return res.status(400).json({ message: "Invalid avatar image" });
+    user.avatarUrl = avatarUrl;
+  }
+  if (phone !== undefined) user.phone = str(phone, 30);
+  if (bio !== undefined) user.bio = str(bio, 600);
   await user.save();
   await user.populate("team", "name color");
   res.json({ user: user.toSafeJSON() });

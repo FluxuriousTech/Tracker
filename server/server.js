@@ -1,5 +1,8 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
+import mongoSanitize from "express-mongo-sanitize";
 import dotenv from "dotenv";
 import path from "path";
 import fs from "fs";
@@ -19,8 +22,72 @@ dotenv.config();
 await connectDB();
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+app.disable("x-powered-by");
+app.set("trust proxy", 1); // behind Render's proxy: use X-Forwarded-For for real client IP
+
+// --- Security headers (CSP tuned for the SPA + Google Fonts) ---
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:", "blob:"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+        upgradeInsecureRequests: [],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    hsts: { maxAge: 15552000, includeSubDomains: true },
+  })
+);
+
+// --- CORS allowlist (token-based API, no cookies) ---
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .concat([
+    "http://localhost:5173",
+    "https://tracker-n7hj.onrender.com",
+    "https://tracker.fluxurioustech.com",
+    "https://portal.fluxurioustech.com",
+  ]);
+app.use(
+  cors({
+    origin(origin, cb) {
+      // same-origin / server-to-server requests send no Origin header → allow
+      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      return cb(new Error("Not allowed by CORS"));
+    },
+  })
+);
+
 app.use(express.json({ limit: "3mb" }));
+app.use(mongoSanitize()); // strip $ and . from req.body/params/query → blocks NoSQL operator injection
+
+// --- Rate limiting: strict on auth (brute-force), looser on the rest ---
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please wait a few minutes and try again." },
+});
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use("/api/auth", authLimiter);
+app.use("/api", apiLimiter);
 
 app.get("/api/health", (req, res) => res.json({ status: "Fluxurious Tech Portal API running" }));
 app.use("/api/auth", authRoutes);
