@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import TaskModal from "../components/TaskModal.jsx";
 import TaskView from "../components/TaskView.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import Spinner from "../components/Spinner.jsx";
+import Icon from "../components/Icon.jsx";
 
 const COLUMNS = [
   { id: "todo", title: "To Do" },
@@ -169,24 +171,31 @@ export default function Board() {
           )}
         </div>
         <div className="board-actions">
-          <input
-            className="board-search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, title, assignee…"
-          />
+          <div className="search-wrap">
+            <Icon name="search" size={16} className="search-ico" />
+            <input
+              className="board-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search ID, title, assignee…"
+            />
+          </div>
           <select data-tour="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All employees</option>
             {employees.map((e) => (
               <option key={e._id} value={e._id}>{e.name}</option>
             ))}
           </select>
-          {isAdmin && <button className="btn-primary" data-tour="new-task" onClick={openNew}>+ New Task</button>}
+          {isAdmin && (
+            <button className="btn-primary with-icon" data-tour="new-task" onClick={openNew}>
+              <Icon name="plus" size={16} /> New Task
+            </button>
+          )}
         </div>
       </div>
 
       {loading ? (
-        <div className="muted" style={{ padding: 40 }}>Loading board…</div>
+        <Spinner full label="Loading board…" />
       ) : (
         <DragDropContext onDragEnd={onDragEnd}>
           <div className="columns" data-tour="columns">

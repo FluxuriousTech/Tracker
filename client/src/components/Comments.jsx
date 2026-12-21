@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext.jsx";
 import Avatar from "./Avatar.jsx";
+import Spinner from "./Spinner.jsx";
+import Icon from "./Icon.jsx";
 
 function timeAgo(d) {
   const s = Math.floor((Date.now() - new Date(d)) / 1000);
@@ -86,7 +88,7 @@ export default function Comments({ taskId }) {
 
       <div className="comments-list">
         {loading ? (
-          <p className="muted" style={{ fontSize: 13 }}>Loading…</p>
+          <Spinner full label="Loading comments…" />
         ) : list.length === 0 ? (
           <p className="muted" style={{ fontSize: 13 }}>No comments yet. Start the conversation 👇</p>
         ) : (
@@ -126,7 +128,9 @@ export default function Comments({ taskId }) {
             </div>
           )}
         </div>
-        <button className="btn-primary" disabled={sending || !text.trim()}>{sending ? "…" : "Send"}</button>
+        <button className="btn-primary with-icon" disabled={sending || !text.trim()}>
+          {sending ? <Spinner size={15} /> : <><Icon name="send" size={15} /> Send</>}
+        </button>
       </form>
     </div>
   );

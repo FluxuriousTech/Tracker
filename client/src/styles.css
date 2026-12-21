@@ -701,3 +701,115 @@ input:focus, textarea:focus {
   .nav { gap: 16px; padding: 0 16px; }
   .nav-user-meta { display: none; }
 }
+
+/* ============================================================
+   UI POLISH LAYER — icons, spinners, skeletons, motion, hovers
+   ============================================================ */
+
+/* --- Icons --- */
+.icon { display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
+
+/* search input with leading icon */
+.search-wrap { position: relative; display: inline-flex; align-items: center; }
+.search-ico { position: absolute; left: 12px; color: var(--mut); pointer-events: none; }
+.search-wrap .board-search { padding-left: 36px; }
+
+/* --- Spinner --- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dash {
+  0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+  100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+}
+.spinner { animation: spin 1.4s linear infinite; }
+.spinner-track { stroke: var(--line); }
+.spinner-head { stroke: var(--violet); stroke-linecap: round; animation: dash 1.4s ease-in-out infinite; }
+.spinner-full {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 54px 0; color: var(--mut); font-size: 13px; font-weight: 500;
+  animation: fadeIn .3s ease;
+}
+
+/* --- Skeleton shimmer --- */
+@keyframes shimmer { 100% { background-position: -200% 0; } }
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--col) 25%, var(--hover) 37%, var(--col) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+.skeleton.line { height: 12px; margin: 8px 0; }
+.skeleton.card-sk { height: 92px; margin-bottom: 10px; }
+
+/* --- Entrance motion --- */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.main > *, .board, .teams-wrap, .card-panel, .ep-header, .cal-wrap {
+  animation: fadeUp .4s cubic-bezier(.22, 1, .36, 1) both;
+}
+.modal, .confirm-card { animation: popIn .22s cubic-bezier(.22, 1, .36, 1) both; }
+.bell-menu, .mention-menu, .filter-menu { animation: popIn .16s ease both; }
+.modal-backdrop, .confirm-backdrop { animation: fadeIn .18s ease both; }
+
+/* --- Buttons: lift + sheen + press --- */
+.btn-primary, .btn-ghost, .btn-danger {
+  transition: transform .15s cubic-bezier(.22,1,.36,1), box-shadow .2s, filter .15s, background .15s, border-color .15s;
+  position: relative;
+}
+.btn-primary { box-shadow: 0 2px 8px rgba(91, 75, 216, .28); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(91, 75, 216, .38); filter: brightness(1.06); }
+.btn-primary:active { transform: translateY(0) scale(.98); box-shadow: 0 2px 6px rgba(91, 75, 216, .3); }
+.btn-ghost:hover { transform: translateY(-1px); border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.btn-ghost:active { transform: translateY(0) scale(.98); }
+.btn-danger:hover { transform: translateY(-1px); filter: brightness(.98); }
+.btn-primary.with-icon, .btn-ghost.with-icon {
+  display: inline-flex; align-items: center; gap: 7px;
+}
+
+/* --- Cards & members: smoother lift --- */
+.card { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s, border-color .18s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(20,19,28,.1); border-color: var(--violet); }
+.member { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s, border-color .18s; }
+.member:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(20,19,28,.1); border-color: var(--violet); }
+.column { transition: background .2s, box-shadow .2s; }
+.ep-stat, .card-panel { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
+.ep-stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,19,28,.1); }
+
+/* progress bar subtle sheen */
+.member-bar i { background: linear-gradient(90deg, var(--violet), #8b7bf0); }
+
+/* --- Nav links: animated underline + icon alignment --- */
+.nav-links a, .nav a { position: relative; display: inline-flex; align-items: center; gap: 7px; transition: color .15s; }
+.nav-links a::after, .nav a:not(.brand)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+  background: var(--violet); border-radius: 2px; transform: scaleX(0); transform-origin: left;
+  transition: transform .22s cubic-bezier(.22,1,.36,1);
+}
+.nav-links a:hover::after, .nav-links a.active::after,
+.nav a.active::after { transform: scaleX(1); }
+
+/* --- Inputs: focus glow --- */
+input, select, textarea { transition: border-color .15s, box-shadow .15s, background .15s; }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--violet) !important;
+  box-shadow: 0 0 0 3px var(--violet-soft);
+}
+
+/* --- Accessible focus ring for keyboard users --- */
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 8px;
+}
+
+/* --- Custom scrollbars --- */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--mut); background-clip: content-box; }
+
+/* --- Reduced motion: respect the user's OS setting --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .spinner, .spinner-head, .skeleton { animation-duration: 1.4s !important; animation-iteration-count: infinite !important; }
+}

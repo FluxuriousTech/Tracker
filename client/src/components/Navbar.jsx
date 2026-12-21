@@ -4,6 +4,7 @@ import { useTutorial } from "../context/TutorialContext.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import NotificationBell from "./NotificationBell.jsx";
 import Avatar from "./Avatar.jsx";
+import Icon from "./Icon.jsx";
 
 export default function Navbar() {
   const { user, logout, isAdmin } = useAuth();
@@ -18,21 +19,21 @@ export default function Navbar() {
         <span>Fluxurious <b>Portal</b></span>
       </div>
       <div className="nav-links">
-        <Link data-tour="nav-board" className={pathname === "/" ? "active" : ""} to="/">Board</Link>
-        <Link data-tour="nav-calendar" className={pathname === "/calendar" ? "active" : ""} to="/calendar">Calendar</Link>
-        <Link data-tour="nav-deadlines" className={pathname === "/deadlines" ? "active" : ""} to="/deadlines">Deadlines</Link>
-        <Link data-tour="nav-leaves" className={pathname === "/leaves" ? "active" : ""} to="/leaves">Leaves</Link>
+        <Link data-tour="nav-board" className={pathname === "/" ? "active" : ""} to="/"><Icon name="board" size={16} />Board</Link>
+        <Link data-tour="nav-calendar" className={pathname === "/calendar" ? "active" : ""} to="/calendar"><Icon name="calendar" size={16} />Calendar</Link>
+        <Link data-tour="nav-deadlines" className={pathname === "/deadlines" ? "active" : ""} to="/deadlines"><Icon name="clock" size={16} />Deadlines</Link>
+        <Link data-tour="nav-leaves" className={pathname === "/leaves" ? "active" : ""} to="/leaves"><Icon name="leaf" size={16} />Leaves</Link>
         {isAdmin && (
           <Link data-tour="nav-teams" className={pathname === "/teams" ? "active" : ""} to="/teams">
-            Teams
+            <Icon name="team" size={16} />Teams
           </Link>
         )}
       </div>
       <div className="nav-user">
         <ThemeToggle />
         <NotificationBell />
-        <button className="btn-tour" data-tour="nav-tutorial" onClick={start} title="Replay the tutorial">
-          <span>?</span> Tutorial
+        <button className="btn-tour with-icon" data-tour="nav-tutorial" onClick={start} title="Replay the tutorial">
+          <Icon name="sparkle" size={15} /> Tutorial
         </button>
         <button className="nav-profile" onClick={() => navigate("/profile")} title="Your profile">
           <Avatar user={user} />
@@ -41,7 +42,7 @@ export default function Navbar() {
             <small>{user.designation}</small>
           </div>
         </button>
-        <button className="btn-ghost" onClick={logout}>Logout</button>
+        <button className="btn-ghost with-icon" onClick={logout}><Icon name="logout" size={16} /> Logout</button>
       </div>
     </nav>
   );
