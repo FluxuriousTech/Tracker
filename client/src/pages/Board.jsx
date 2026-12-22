@@ -180,12 +180,14 @@ export default function Board() {
               placeholder="Search ID, title, assignee…"
             />
           </div>
-          <select data-tour="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">All employees</option>
-            {employees.map((e) => (
-              <option key={e._id} value={e._id}>{e.name}</option>
-            ))}
-          </select>
+          {isAdmin && (
+            <select data-tour="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="all">All employees</option>
+              {employees.map((e) => (
+                <option key={e._id} value={e._id}>{e.name}</option>
+              ))}
+            </select>
+          )}
           {isAdmin && (
             <button className="btn-primary with-icon" data-tour="new-task" onClick={openNew}>
               <Icon name="plus" size={16} /> New Task

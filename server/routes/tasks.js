@@ -21,20 +21,15 @@ function stampCompletion(task, newStatus) {
 
 // GET /api/tasks
 //  - admin: all tasks (optionally filtered by ?assignee=ID)
-//  - employee: only tasks assigned to members of their own team
+//  - employee: ONLY their own tasks (no visibility into teammates' work)
 router.get("/", protect, async (req, res) => {
   const filter = {};
 
   if (req.user.role === "admin") {
     if (req.query.assignee) filter.assignee = req.query.assignee;
   } else {
-    // Build the set of teammates whose tasks this employee may see
-    let teammateIds = [req.user._id];
-    if (req.user.team) {
-      const teammates = await User.find({ team: req.user.team }).select("_id");
-      teammateIds = teammates.map((u) => u._id);
-    }
-    filter.assignee = { $in: teammateIds };
+    // Employees can see only tasks assigned to themselves
+    filter.assignee = req.user._id;
   }
 
   const tasks = await Task.find(filter)

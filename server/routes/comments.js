@@ -1,20 +1,17 @@
 import express from "express";
 import Comment from "../models/Comment.js";
 import Task from "../models/Task.js";
-import User from "../models/User.js";
 import { protect } from "../middleware/auth.js";
 import { notify } from "../lib/notify.js";
 
 const router = express.Router();
 
 // Can this user see/comment on this task?
+// Employees can only access their own tasks (no visibility into others' work).
 async function canAccess(user, task) {
   if (user.role === "admin") return true;
   if (!task.assignee) return false;
-  if (task.assignee.equals(user._id)) return true;
-  if (!user.team) return false;
-  const assignee = await User.findById(task.assignee).select("team");
-  return assignee?.team && user.team && assignee.team.equals(user.team);
+  return task.assignee.equals(user._id);
 }
 
 // GET /api/tasks/:taskId/comments
