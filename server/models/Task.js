@@ -33,6 +33,8 @@ const taskSchema = new mongoose.Schema(
     },
     requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     requestedAt: { type: Date, default: null },
+    // Set when the task first moves to "done" (used for on-time delivery metrics)
+    completedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

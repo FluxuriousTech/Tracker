@@ -15,6 +15,8 @@ export async function protect(req, res, next) {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select("-password");
     if (!user) return res.status(401).json({ message: "User no longer exists" });
+    if (user.active === false)
+      return res.status(403).json({ message: "Account deactivated" });
     req.user = user;
     next();
   } catch (err) {

@@ -30,6 +30,9 @@ router.post("/login", async (req, res) => {
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
   }
+  if (user.active === false) {
+    return res.status(403).json({ message: "This account has been deactivated. Contact your admin." });
+  }
   await user.populate("team", "name color");
   res.json({ token: signToken(user._id), user: user.toSafeJSON() });
 });

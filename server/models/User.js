@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema(
     team: { type: mongoose.Schema.Types.ObjectId, ref: "Team", default: null },
     // Last activity ping — used to show online/offline presence to admins
     lastSeen: { type: Date, default: null },
+    // Offboarding: a deactivated user keeps their history but cannot log in
+    active: { type: Boolean, default: true },
+    deactivatedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

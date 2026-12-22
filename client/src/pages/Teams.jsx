@@ -29,7 +29,7 @@ export default function Teams() {
   const [teamToRemove, setTeamToRemove] = useState(null);
 
   async function load() {
-    const [t, u, tk] = await Promise.all([api.get("/teams"), api.get("/users"), api.get("/tasks")]);
+    const [t, u, tk] = await Promise.all([api.get("/teams"), api.get("/users?all=1"), api.get("/tasks")]);
     setTeams(t.data);
     setEmployees(u.data);
     setTasks(tk.data);
@@ -41,7 +41,7 @@ export default function Teams() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const refresh = setInterval(() => {
-      api.get("/users").then((u) => setEmployees(u.data)).catch(() => {});
+      api.get("/users?all=1").then((u) => setEmployees(u.data)).catch(() => {});
     }, 30000);
     const tick = setInterval(() => setNow(Date.now()), 20000);
     return () => { clearInterval(refresh); clearInterval(tick); };
@@ -167,7 +167,7 @@ export default function Teams() {
       <Draggable draggableId={emp._id} index={index}>
         {(prov, snap) => (
           <div
-            className={`member ${snap.isDragging ? "dragging" : ""}`}
+            className={`member ${snap.isDragging ? "dragging" : ""} ${emp.active === false ? "deactivated" : ""}`}
             ref={prov.innerRef}
             {...prov.draggableProps}
             {...prov.dragHandleProps}
@@ -175,15 +175,21 @@ export default function Teams() {
             <div className="member-head member-head-link" onClick={() => navigate(`/employee/${emp._id}`)} title="View profile">
               <div className="avatar-presence">
                 <Avatar user={emp} size="lg" />
-                <span className={`presence-dot ${pres.online ? "on" : "off"}`} title={pres.label} />
+                {emp.active === false
+                  ? <span className="presence-dot off" title="Deactivated" />
+                  : <span className={`presence-dot ${pres.online ? "on" : "off"}`} title={pres.label} />}
               </div>
               <div className="member-id">
                 <strong>{emp.name}</strong>
                 <small>{emp.designation}</small>
-                <span className={`presence-label ${pres.online ? "on" : "off"}`}>
-                  <span className={`presence-dot sm ${pres.online ? "on" : "off"}`} />
-                  {pres.label}
-                </span>
+                {emp.active === false ? (
+                  <span className="presence-label off">🚫 Deactivated</span>
+                ) : (
+                  <span className={`presence-label ${pres.online ? "on" : "off"}`}>
+                    <span className={`presence-dot sm ${pres.online ? "on" : "off"}`} />
+                    {pres.label}
+                  </span>
+                )}
               </div>
               <span className={`role-badge ${emp.role}`}>{emp.role}</span>
             </div>

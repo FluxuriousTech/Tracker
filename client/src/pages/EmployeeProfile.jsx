@@ -9,13 +9,18 @@ const STATUS_LABELS = { todo: "To Do", inprogress: "In Progress", review: "Revie
 export default function EmployeeProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user: me } = useAuth();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [pwReq, setPwReq] = useState(null);
   const [newPass, setNewPass] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [msg, setMsg] = useState("");
+  const [offboard, setOffboard] = useState(false);     // show offboarding modal
+  const [coworkers, setCoworkers] = useState([]);       // active users to reassign to
+  const [taskAction, setTaskAction] = useState("unassign");
+  const [reassignTo, setReassignTo] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function load() {
     try {
@@ -33,6 +38,43 @@ export default function EmployeeProfile() {
     } catch {}
   }
   useEffect(() => { load(); loadPwReq(); /* eslint-disable-next-line */ }, [id]);
+
+  async function openOffboard() {
+    try {
+      const { data: users } = await api.get("/users"); // active employees only
+      setCoworkers(users.filter((u) => u._id !== id));
+    } catch { setCoworkers([]); }
+    setTaskAction("unassign");
+    setReassignTo("");
+    setOffboard(true);
+  }
+
+  async function confirmDeactivate() {
+    setBusy(true); setMsg("");
+    try {
+      const body = { taskAction };
+      if (taskAction === "reassign") body.reassignTo = reassignTo;
+      await api.put(`/users/${id}/deactivate`, body);
+      setOffboard(false);
+      setMsg("Employee deactivated ✓");
+      await load();
+      setTimeout(() => setMsg(""), 2500);
+    } catch (e) {
+      setMsg(e.response?.data?.message || "Could not deactivate");
+    } finally { setBusy(false); }
+  }
+
+  async function reactivate() {
+    setBusy(true); setMsg("");
+    try {
+      await api.put(`/users/${id}/reactivate`);
+      setMsg("Access restored ✓");
+      await load();
+      setTimeout(() => setMsg(""), 2500);
+    } catch (e) {
+      setMsg(e.response?.data?.message || "Could not reactivate");
+    } finally { setBusy(false); }
+  }
 
   async function setPassword(e) {
     e.preventDefault();
@@ -55,6 +97,7 @@ export default function EmployeeProfile() {
   if (!data) return <div className="page"><p className="muted" style={{ padding: 40 }}>Loading…</p></div>;
 
   const { user, tasks, leaves, logs, stats } = data;
+  const isSelf = me?._id === id;
 
   const STATS = [
     { label: "Total tasks", value: stats.total },
@@ -64,6 +107,9 @@ export default function EmployeeProfile() {
     { label: "Leaves taken", value: stats.leavesApproved },
     { label: "Days logged", value: stats.logsCount },
   ];
+
+  const score = stats.performanceScore ?? 0;
+  const scoreTone = score >= 75 ? "good" : score >= 55 ? "ok" : "low";
 
   return (
     <div className="page">
@@ -85,7 +131,50 @@ export default function EmployeeProfile() {
         </div>
       </div>
 
+      {user.active === false && (
+        <div className="ep-deactivated card-panel">
+          <span>🚫 This account is <b>deactivated</b> — login is blocked{user.deactivatedAt ? ` (since ${new Date(user.deactivatedAt).toLocaleDateString()})` : ""}.</span>
+          {isAdmin && (
+            <button className="btn-primary sm" disabled={busy} onClick={reactivate}>Reactivate access</button>
+          )}
+        </div>
+      )}
+
       {user.bio && <p className="ep-bio card-panel">{user.bio}</p>}
+
+      {/* Performance snapshot */}
+      <div className="ep-perf card-panel">
+        <div className={`perf-score ${scoreTone}`}>
+          <div className="perf-ring" style={{ "--pct": score }}>
+            <span>{score}</span>
+          </div>
+          <div className="perf-label">
+            <strong>{stats.performanceLabel || "—"}</strong>
+            <small>Performance score</small>
+          </div>
+        </div>
+        <div className="perf-metrics">
+          <div className="perf-metric">
+            <b>{stats.completionRate}%</b><span>Completion rate</span>
+          </div>
+          <div className="perf-metric">
+            <b>{stats.onTimeRate === null ? "—" : stats.onTimeRate + "%"}</b>
+            <span>On-time {stats.onTimeRate === null ? "(no data yet)" : `(${stats.onTimeTracked} tracked)`}</span>
+          </div>
+          <div className="perf-metric">
+            <b className={stats.overdue > 0 ? "danger-num" : ""}>{stats.overdue}</b><span>Overdue now</span>
+          </div>
+          <div className="perf-metric">
+            <b>{stats.daysSinceSeen === null ? "—" : stats.daysSinceSeen === 0 ? "Today" : stats.daysSinceSeen + "d"}</b>
+            <span>Last active</span>
+          </div>
+        </div>
+      </div>
+      {isSelf && (
+        <p className="muted" style={{ margin: "-6px 2px 10px", fontSize: 12.5 }}>
+          This is how your work shows up to the team — keep tasks moving and on time to raise your score. 💪
+        </p>
+      )}
 
       {isAdmin && (
         <div className="card-panel ep-pw">
@@ -102,6 +191,11 @@ export default function EmployeeProfile() {
             </form>
           )}
           {msg && <span className="ok-msg" style={{ marginLeft: 10 }}>{msg}</span>}
+          {user.active !== false && !isSelf && (
+            <button className="btn-danger" style={{ marginLeft: "auto" }} onClick={openOffboard}>
+              Offboard / deactivate
+            </button>
+          )}
         </div>
       )}
 
@@ -155,6 +249,50 @@ export default function EmployeeProfile() {
           </div>
         </section>
       </div>
+
+      {offboard && (
+        <div className="modal-backdrop" onClick={() => setOffboard(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Offboard {user.name}?</h2>
+            <p className="muted" style={{ marginTop: 4 }}>
+              Their login will be blocked immediately. Their record and history are kept
+              (you can reactivate later). Choose what happens to their open tasks:
+            </p>
+
+            <label className="checkline" style={{ marginTop: 14 }}>
+              <input type="radio" name="ta" checked={taskAction === "unassign"} onChange={() => setTaskAction("unassign")} />
+              Send their open tasks back to <b>Unassigned</b>
+            </label>
+            <label className="checkline" style={{ marginTop: 8 }}>
+              <input type="radio" name="ta" checked={taskAction === "reassign"} onChange={() => setTaskAction("reassign")} />
+              Reassign their open tasks to someone else
+            </label>
+
+            {taskAction === "reassign" && (
+              <select
+                style={{ marginTop: 10 }}
+                value={reassignTo}
+                onChange={(e) => setReassignTo(e.target.value)}
+              >
+                <option value="">Select a teammate…</option>
+                {coworkers.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+            )}
+
+            <div className="modal-actions" style={{ marginTop: 20 }}>
+              <div style={{ flex: 1 }} />
+              <button className="btn-ghost" onClick={() => setOffboard(false)}>Cancel</button>
+              <button
+                className="btn-danger"
+                disabled={busy || (taskAction === "reassign" && !reassignTo)}
+                onClick={confirmDeactivate}
+              >
+                {busy ? "Working…" : "Deactivate account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

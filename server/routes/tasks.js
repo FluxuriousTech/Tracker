@@ -9,6 +9,16 @@ const router = express.Router();
 const STATUSES = ["todo", "inprogress", "review", "done"];
 const STATUS_LABELS = { todo: "To Do", inprogress: "In Progress", review: "Review", done: "Done" };
 
+// Record when a task first reaches "done"; clear it if it moves back out.
+// Used for on-time delivery metrics on the performance snapshot.
+function stampCompletion(task, newStatus) {
+  if (newStatus === "done" && task.status !== "done" && !task.completedAt) {
+    task.completedAt = new Date();
+  } else if (newStatus !== "done" && task.status === "done") {
+    task.completedAt = null;
+  }
+}
+
 // GET /api/tasks
 //  - admin: all tasks (optionally filtered by ?assignee=ID)
 //  - employee: only tasks assigned to members of their own team
@@ -102,7 +112,10 @@ router.patch("/:id/move", protect, async (req, res) => {
   if (!task) return res.status(404).json({ message: "Task not found" });
 
   if (req.user.role === "admin") {
-    if (status && STATUSES.includes(status)) task.status = status;
+    if (status && STATUSES.includes(status)) {
+      stampCompletion(task, status);
+      task.status = status;
+    }
     if (typeof order === "number") task.order = order;
     // an admin move overrides any pending request
     task.pendingStatus = null;
@@ -148,6 +161,7 @@ router.patch("/:id/approve", protect, adminOnly, async (req, res) => {
   if (!task.pendingStatus) return res.status(400).json({ message: "No pending request" });
 
   const newStatus = task.pendingStatus;
+  stampCompletion(task, newStatus);
   task.status = newStatus;
   task.order = await Task.countDocuments({ status: task.status });
   task.pendingStatus = null;
