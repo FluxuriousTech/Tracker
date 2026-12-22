@@ -16,6 +16,8 @@ const userSchema = new mongoose.Schema(
     bio: { type: String, default: "" },
     // Team the employee belongs to (null = unassigned)
     team: { type: mongoose.Schema.Types.ObjectId, ref: "Team", default: null },
+    // Last activity ping — used to show online/offline presence to admins
+    lastSeen: { type: Date, default: null },
   },
   { timestamps: true }
 );

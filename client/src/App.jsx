@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
+import api from "./api";
 import Navbar from "./components/Navbar.jsx";
 import BackgroundFX from "./components/BackgroundFX.jsx";
 import Login from "./pages/Login.jsx";
@@ -24,6 +26,26 @@ function AdminRoute({ children }) {
 
 export default function App() {
   const { user } = useAuth();
+
+  // Presence heartbeat: while logged in, tell the server we're active.
+  // Fires on login, every 45s, and when the tab regains focus.
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    const ping = () => {
+      if (document.visibilityState === "hidden") return;
+      api.post("/users/heartbeat").catch(() => {});
+    };
+    ping();
+    const id = setInterval(() => { if (alive) ping(); }, 45000);
+    document.addEventListener("visibilitychange", ping);
+    return () => {
+      alive = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", ping);
+    };
+  }, [user]);
+
   return (
     <>
       <BackgroundFX />

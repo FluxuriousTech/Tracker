@@ -36,6 +36,29 @@ export default function Teams() {
   }
   useEffect(() => { load(); }, []);
 
+  // Live presence: refresh who's online every 30s + tick the clock so the
+  // "online / last seen" labels stay accurate without a page reload.
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const refresh = setInterval(() => {
+      api.get("/users").then((u) => setEmployees(u.data)).catch(() => {});
+    }, 30000);
+    const tick = setInterval(() => setNow(Date.now()), 20000);
+    return () => { clearInterval(refresh); clearInterval(tick); };
+  }, []);
+
+  // Online if the employee pinged within the last 90s (heartbeat fires every 45s).
+  const presence = (emp) => {
+    if (!emp.lastSeen) return { online: false, label: "Never signed in" };
+    const diff = now - new Date(emp.lastSeen).getTime();
+    if (diff < 90 * 1000) return { online: true, label: "Online now" };
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return { online: false, label: `Last seen ${mins || 1}m ago` };
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return { online: false, label: `Last seen ${hrs}h ago` };
+    return { online: false, label: `Last seen ${Math.floor(hrs / 24)}d ago` };
+  };
+
   const taskCount = (id) => tasks.filter((t) => t.assignee?._id === id).length;
   const doneCount = (id) => tasks.filter((t) => t.assignee?._id === id && t.status === "done").length;
 
@@ -139,6 +162,7 @@ export default function Teams() {
     const total = taskCount(emp._id);
     const done = doneCount(emp._id);
     const pct = total ? Math.round((done / total) * 100) : 0;
+    const pres = presence(emp);
     return (
       <Draggable draggableId={emp._id} index={index}>
         {(prov, snap) => (
@@ -149,10 +173,17 @@ export default function Teams() {
             {...prov.dragHandleProps}
           >
             <div className="member-head member-head-link" onClick={() => navigate(`/employee/${emp._id}`)} title="View profile">
-              <Avatar user={emp} size="lg" />
+              <div className="avatar-presence">
+                <Avatar user={emp} size="lg" />
+                <span className={`presence-dot ${pres.online ? "on" : "off"}`} title={pres.label} />
+              </div>
               <div className="member-id">
                 <strong>{emp.name}</strong>
                 <small>{emp.designation}</small>
+                <span className={`presence-label ${pres.online ? "on" : "off"}`}>
+                  <span className={`presence-dot sm ${pres.online ? "on" : "off"}`} />
+                  {pres.label}
+                </span>
               </div>
               <span className={`role-badge ${emp.role}`}>{emp.role}</span>
             </div>

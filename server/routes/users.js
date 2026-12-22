@@ -25,6 +25,13 @@ router.get("/", protect, async (req, res) => {
   res.json(users);
 });
 
+// POST /api/users/heartbeat - mark the logged-in user as active right now.
+// The client pings this on an interval; admins read `lastSeen` for presence.
+router.post("/heartbeat", protect, async (req, res) => {
+  await User.updateOne({ _id: req.user._id }, { lastSeen: new Date() });
+  res.json({ ok: true, at: new Date() });
+});
+
 // GET /api/users/:id/profile - full profile + dashboard (admin, or the user themselves)
 router.get("/:id/profile", protect, async (req, res) => {
   if (req.user.role !== "admin" && req.user._id.toString() !== req.params.id)

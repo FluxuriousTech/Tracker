@@ -283,6 +283,36 @@ input:focus, textarea:focus {
   background: #2fa98c; box-shadow: 0 0 0 3px rgba(47,169,140,.18);
 }
 
+/* ---------- Online / offline presence ---------- */
+.avatar-presence { position: relative; display: inline-flex; flex: 0 0 auto; }
+.presence-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--card); box-sizing: border-box;
+}
+.avatar-presence .presence-dot {
+  position: absolute; right: -2px; bottom: -2px;
+}
+.presence-dot.sm { width: 8px; height: 8px; border-width: 0; }
+.presence-dot.on {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.22);
+  animation: presencePulse 2s ease-in-out infinite;
+}
+.presence-dot.off { background: #9ca3af; box-shadow: none; }
+@keyframes presencePulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,.22); }
+  50% { box-shadow: 0 0 0 5px rgba(34,197,94,.08); }
+}
+.presence-label {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; margin-top: 3px;
+}
+.presence-label.on { color: #16a34a; }
+.presence-label.off { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .presence-dot.on { animation: none; }
+}
+
 /* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(20,19,28,.4);
