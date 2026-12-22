@@ -28,6 +28,11 @@ export default function Navbar() {
             <Icon name="flag" size={16} />Leads
           </Link>
         )}
+        {isSales && (
+          <Link className={pathname === "/prospecting" ? "active" : ""} to="/prospecting">
+            <Icon name="send" size={16} />Prospecting
+          </Link>
+        )}
         {isAdmin && (
           <Link data-tour="nav-teams" className={pathname === "/teams" ? "active" : ""} to="/teams">
             <Icon name="team" size={16} />Teams

@@ -26,6 +26,10 @@ const leadSchema = new mongoose.Schema(
     },
     score: { type: Number, default: 0 }, // auto-computed 0-100
 
+    // Outreach tracking
+    lastContactedAt: { type: Date, default: null },
+    outreachCount: { type: Number, default: 0 },
+
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }

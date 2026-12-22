@@ -8,6 +8,7 @@ import Login from "./pages/Login.jsx";
 import Board from "./pages/Board.jsx";
 import Teams from "./pages/Teams.jsx";
 import Leads from "./pages/Leads.jsx";
+import Prospecting from "./pages/Prospecting.jsx";
 import Calendar from "./pages/Calendar.jsx";
 import Leaves from "./pages/Leaves.jsx";
 import Deadline from "./pages/Deadline.jsx";
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/leaves" element={<Protected><Leaves /></Protected>} />
         <Route path="/teams" element={<AdminRoute><Teams /></AdminRoute>} />
         <Route path="/leads" element={<SalesRoute><Leads /></SalesRoute>} />
+        <Route path="/prospecting" element={<SalesRoute><Prospecting /></SalesRoute>} />
         <Route path="/profile" element={<Protected><Profile /></Protected>} />
         <Route path="/employee/:id" element={<Protected><EmployeeProfile /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
