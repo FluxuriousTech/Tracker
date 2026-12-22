@@ -29,9 +29,14 @@ export function AuthProvider({ children }) {
   }
 
   const isAdmin = user?.role === "admin";
+  // Sales access: admins, anyone with a "Sales" designation, or a team named "Sales"
+  const isSales =
+    isAdmin ||
+    /sales/i.test(user?.designation || "") ||
+    /sales/i.test(user?.team?.name || "");
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, updateUser, isAdmin }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser, isAdmin, isSales }}>
       {children}
     </AuthContext.Provider>
   );

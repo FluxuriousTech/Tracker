@@ -18,6 +18,7 @@ import commentRoutes from "./routes/comments.js";
 import notificationRoutes from "./routes/notifications.js";
 import passwordRequestRoutes from "./routes/passwordRequests.js";
 import roleRoutes from "./routes/roles.js";
+import leadRoutes from "./routes/leads.js";
 
 dotenv.config();
 
@@ -105,6 +106,7 @@ app.use("/api", commentRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/password-requests", passwordRequestRoutes);
 app.use("/api/roles", roleRoutes);
+app.use("/api/leads", leadRoutes);
 
 // ---- Serve the built React app in production (single-service deploy) ----
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

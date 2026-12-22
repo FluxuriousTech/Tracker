@@ -7,6 +7,7 @@ import BackgroundFX from "./components/BackgroundFX.jsx";
 import Login from "./pages/Login.jsx";
 import Board from "./pages/Board.jsx";
 import Teams from "./pages/Teams.jsx";
+import Leads from "./pages/Leads.jsx";
 import Calendar from "./pages/Calendar.jsx";
 import Leaves from "./pages/Leaves.jsx";
 import Deadline from "./pages/Deadline.jsx";
@@ -22,6 +23,12 @@ function AdminRoute({ children }) {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   return user.role === "admin" ? children : <Navigate to="/" replace />;
+}
+
+function SalesRoute({ children }) {
+  const { user, isSales } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return isSales ? children : <Navigate to="/" replace />;
 }
 
 export default function App() {
@@ -57,6 +64,7 @@ export default function App() {
         <Route path="/deadlines" element={<Protected><Deadline /></Protected>} />
         <Route path="/leaves" element={<Protected><Leaves /></Protected>} />
         <Route path="/teams" element={<AdminRoute><Teams /></AdminRoute>} />
+        <Route path="/leads" element={<SalesRoute><Leads /></SalesRoute>} />
         <Route path="/profile" element={<Protected><Profile /></Protected>} />
         <Route path="/employee/:id" element={<Protected><EmployeeProfile /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -27,3 +27,25 @@ export function adminOnly(req, res, next) {
   if (req.user && req.user.role === "admin") return next();
   return res.status(403).json({ message: "Admin access required" });
 }
+
+// True if the user is an admin, or is on the Sales team
+// (designation "Sales" or a team named "Sales").
+export function isSalesOrAdmin(user) {
+  if (!user) return false;
+  if (user.role === "admin") return true;
+  if (/sales/i.test(user.designation || "")) return true;
+  const teamName = user.team?.name || "";
+  if (/sales/i.test(teamName)) return true;
+  return false;
+}
+
+// Gate: admins and Sales-team members only
+export async function salesOnly(req, res, next) {
+  try {
+    if (req.user && req.user.role !== "admin" && req.user.team && typeof req.user.team !== "object") {
+      await req.user.populate("team", "name");
+    }
+  } catch { /* ignore populate errors */ }
+  if (isSalesOrAdmin(req.user)) return next();
+  return res.status(403).json({ message: "Sales team access required" });
+}

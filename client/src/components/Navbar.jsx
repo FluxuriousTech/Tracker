@@ -7,7 +7,7 @@ import Avatar from "./Avatar.jsx";
 import Icon from "./Icon.jsx";
 
 export default function Navbar() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, isSales } = useAuth();
   const { start } = useTutorial();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -23,6 +23,11 @@ export default function Navbar() {
         <Link data-tour="nav-calendar" className={pathname === "/calendar" ? "active" : ""} to="/calendar"><Icon name="calendar" size={16} />Calendar</Link>
         <Link data-tour="nav-deadlines" className={pathname === "/deadlines" ? "active" : ""} to="/deadlines"><Icon name="clock" size={16} />Deadlines</Link>
         <Link data-tour="nav-leaves" className={pathname === "/leaves" ? "active" : ""} to="/leaves"><Icon name="leaf" size={16} />Leaves</Link>
+        {isSales && (
+          <Link data-tour="nav-leads" className={pathname === "/leads" ? "active" : ""} to="/leads">
+            <Icon name="flag" size={16} />Leads
+          </Link>
+        )}
         {isAdmin && (
           <Link data-tour="nav-teams" className={pathname === "/teams" ? "active" : ""} to="/teams">
             <Icon name="team" size={16} />Teams
