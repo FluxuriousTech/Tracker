@@ -270,6 +270,19 @@ input:focus, textarea:focus {
   padding: 10px 12px; border-radius: 10px; font-size: 12.5px; margin-top: 4px;
 }
 
+/* ---------- Build / version tag ---------- */
+.build-tag {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  margin-left: 12px; padding: 3px 10px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .2px;
+  color: var(--muted); background: var(--card);
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.build-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #2fa98c; box-shadow: 0 0 0 3px rgba(47,169,140,.18);
+}
+
 /* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(20,19,28,.4);

@@ -5,6 +5,7 @@ import api from "../api";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Avatar from "../components/Avatar.jsx";
 import RoleSelect from "../components/RoleSelect.jsx";
+import BuildTag from "../components/BuildTag.jsx";
 
 const TEAM_COLORS = ["#5b4bd8", "#e0567a", "#2fa98c", "#e08a2f", "#3a7bd5", "#9b59b6", "#16a085"];
 
@@ -200,7 +201,7 @@ export default function Teams() {
     <div className="page">
       <div className="board-head">
         <div>
-          <h1>Teams</h1>
+          <h1>Teams <BuildTag /></h1>
           <p className="muted">{teams.length} teams · {employees.length} people · drag a card to move someone</p>
         </div>
         <div className="board-actions">

@@ -248,7 +248,6 @@ export default function Board() {
                               )}
                             </div>
                             <h4>{task.title}</h4>
-                            {task.description && <p className="card-desc">{task.description}</p>}
                             <div className="card-foot">
                               {task.assignee ? (
                                 <span className="assignee">
