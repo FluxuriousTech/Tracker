@@ -3,20 +3,31 @@ import mongoose from "mongoose";
 const leadSchema = new mongoose.Schema(
   {
     // Contact
-    name: { type: String, required: true, trim: true, maxlength: 120 },
+    // Company is the primary required field (enforced in routes so existing
+    // rows without one are never invalidated). "name" = contact person.
+    company: { type: String, trim: true, maxlength: 160 },
+    name: { type: String, default: "", trim: true, maxlength: 120 }, // contact person
     email: { type: String, trim: true, lowercase: true, maxlength: 160 },
-    phone: { type: String, trim: true, maxlength: 40 },
-    company: { type: String, trim: true, maxlength: 120 },
+    phone: { type: String, trim: true, maxlength: 60 }, // text: never lose leading zeros
+    city: { type: String, default: "", trim: true, maxlength: 120 },
 
-    // Qualification
+    // Qualification / request
+    requirement: { type: String, default: "", trim: true, maxlength: 2000 },
     projectType: { type: String, default: "", trim: true, maxlength: 60 },
-    budget: { type: String, default: "", trim: true, maxlength: 60 },
+    budget: { type: String, default: "", trim: true, maxlength: 80 }, // free text e.g. "₹3.15 lakh"
+    deadline: { type: Date, default: null },
     timeline: { type: String, default: "", trim: true, maxlength: 60 },
     funding: { type: String, default: "", trim: true, maxlength: 60 },
     decisionMaker: { type: Boolean, default: false },
-    source: { type: String, default: "", trim: true, maxlength: 60 },
+    source: { type: String, default: "", trim: true, maxlength: 300 }, // may be a link
     description: { type: String, default: "", trim: true, maxlength: 2000 },
     notes: { type: String, default: "", trim: true, maxlength: 2000 },
+
+    priority: {
+      type: String,
+      enum: ["call_first", "good_chance", "long_shot"],
+      default: "good_chance",
+    },
 
     // Pipeline
     status: {
@@ -26,6 +37,18 @@ const leadSchema = new mongoose.Schema(
     },
     score: { type: Number, default: 0 }, // auto-computed 0-100
 
+    // Assignment (sales team picks / admin assigns)
+    assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+
+    // Call tracking
+    callNotes: { type: String, default: "", trim: true, maxlength: 4000 },
+    lastCalledAt: { type: Date, default: null },
+    nextFollowUpAt: { type: Date, default: null },
+
+    // Audit: who last changed status / call notes / follow-up, and when
+    lastActionBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    lastActionAt: { type: Date, default: null },
+
     // Outreach tracking
     lastContactedAt: { type: Date, default: null },
     outreachCount: { type: Number, default: 0 },
@@ -34,6 +57,13 @@ const leadSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Normalized key for duplicate detection: same company AND phone,
+// ignoring spaces, dashes and case.
+leadSchema.statics.dedupeKey = function (company, phone) {
+  const norm = (s) => String(s || "").toLowerCase().replace(/[\s\-()+.]/g, "").trim();
+  return norm(company) + "|" + norm(phone);
+};
 
 // Simple qualification score so the team can prioritise hot leads.
 leadSchema.methods.computeScore = function () {
