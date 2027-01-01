@@ -1,7 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import Lead from "../models/Lead.js";
-import { protect, salesOnly, adminOnly } from "../middleware/auth.js";
+import User from "../models/User.js";
+import { protect, salesOnly, adminOnly, isSalesOrAdmin } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -113,6 +114,27 @@ router.post("/bulk", adminOnly, async (req, res) => {
     toInsert.push(lead);
   });
 
+  // Auto-allocate the new leads randomly & evenly across Sales employees
+  // (round-robin over a shuffled list). On by default; admins are excluded.
+  const autoAssign = req.body.autoAssign !== false;
+  let salesNames = [];
+  if (autoAssign && toInsert.length) {
+    const candidates = await User.find({ active: { $ne: false }, role: { $ne: "admin" } })
+      .populate("team", "name");
+    const sales = candidates.filter(
+      (u) => /sales/i.test(u.designation || "") || /sales/i.test(u.team?.name || "")
+    );
+    if (sales.length) {
+      // Fisher-Yates shuffle so the starting person varies each import
+      for (let i = sales.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sales[i], sales[j]] = [sales[j], sales[i]];
+      }
+      toInsert.forEach((lead, i) => { lead.assignedTo = sales[i % sales.length]._id; });
+      salesNames = sales.map((u) => u.name);
+    }
+  }
+
   let added = 0;
   if (toInsert.length) {
     try {
@@ -124,7 +146,12 @@ router.post("/bulk", adminOnly, async (req, res) => {
       failed += toInsert.length - added;
     }
   }
-  res.json({ added, skipped, failed, total: rows.length, errors: errors.slice(0, 50) });
+  res.json({
+    added, skipped, failed, total: rows.length,
+    autoAssigned: autoAssign && salesNames.length > 0,
+    salesCount: salesNames.length,
+    errors: errors.slice(0, 50),
+  });
 });
 
 // PUT /api/leads/bulk-assign - admin assigns/reassigns many at once

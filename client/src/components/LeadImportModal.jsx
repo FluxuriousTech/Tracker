@@ -14,6 +14,7 @@ export default function LeadImportModal({ onClose, onDone }) {
   const [error, setError] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [result, setResult] = useState(null);
+  const [autoAssign, setAutoAssign] = useState(true);
   const inputRef = useRef(null);
 
   async function handleFile(file) {
@@ -48,7 +49,7 @@ export default function LeadImportModal({ onClose, onDone }) {
     // Skip duplicates and rows with issues (missing company etc.)
     const payload = built.filter((b) => !b.duplicate && b.issues.length === 0).map((b) => b.lead);
     try {
-      const { data } = await api.post("/leads/bulk", { leads: payload });
+      const { data } = await api.post("/leads/bulk", { leads: payload, autoAssign });
       setResult({ ...data, skippedDupPreview: counts.dup, failedPreview: counts.err });
       setStage("done");
       onDone?.();
@@ -154,6 +155,11 @@ export default function LeadImportModal({ onClose, onDone }) {
               {built.length > 200 && <p className="muted">Showing first 200 of {built.length} rows.</p>}
             </div>
 
+            <label className="checkline" style={{ marginTop: 10 }}>
+              <input type="checkbox" checked={autoAssign} onChange={(e) => setAutoAssign(e.target.checked)} />
+              Auto-assign these leads randomly across the Sales team
+            </label>
+
             <div className="modal-actions">
               <button type="button" className="btn-ghost" onClick={() => setStage("pick")}>← Back</button>
               <div style={{ flex: 1 }} />
@@ -182,6 +188,11 @@ export default function LeadImportModal({ onClose, onDone }) {
               <li><b>{result.skipped}</b> skipped (duplicates)</li>
               <li><b>{result.failed}</b> failed (errors)</li>
             </ul>
+            {result.autoAssigned
+              ? <p className="muted" style={{ textAlign: "center" }}>Distributed randomly across {result.salesCount} sales {result.salesCount === 1 ? "person" : "people"}.</p>
+              : autoAssign && result.added > 0
+                ? <p className="muted" style={{ textAlign: "center" }}>No Sales-team members found, so leads are left unassigned for now.</p>
+                : null}
             <div className="modal-actions">
               <div style={{ flex: 1 }} />
               <button type="button" className="btn-primary" onClick={onClose}>Done</button>
